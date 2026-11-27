@@ -1,6 +1,5 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { isKnownBlogId } from "@/lib/known-route-validation";
 import BlogDetailClient from "./BlogDetailClient";
 import {
   blogDetailMetadata,
@@ -14,8 +13,14 @@ type Props = {
 
 export const revalidate = 3600;
 
+const blogIdPattern = /^[1-9][0-9]*$/;
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { blog_id, blog_title } = await params;
+
+  if (!blogIdPattern.test(blog_id)) {
+    return blogDetailMetadata(blog_id, blog_title, BLOG_DETAIL_FALLBACK_SEO);
+  }
 
   try {
     const blog = await fetchBlogDetails(blog_id);
@@ -53,7 +58,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function Page({ params }: Props) {
   const { blog_id } = await params;
 
-  if (!isKnownBlogId(blog_id)) {
+  if (!blogIdPattern.test(blog_id)) {
     notFound();
   }
 

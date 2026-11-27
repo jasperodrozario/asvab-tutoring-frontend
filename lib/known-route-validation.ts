@@ -1,6 +1,5 @@
 import {
   COURSE_CODES,
-  KNOWN_ROUTES_FALLBACK_PATHS,
   SERVICE_TYPES,
 } from "@/lib/known-routes-fallback.generated";
 
@@ -11,9 +10,4 @@ export function isKnownCourseCode(courseCode: string): boolean {
 
 export function isKnownServiceType(serviceType: string): boolean {
   return SERVICE_TYPES.includes(serviceType as (typeof SERVICE_TYPES)[number]);
-}
-
-export function isKnownBlogId(blogId: string): boolean {
-  const prefix = `/blog-detail/${blogId}/`;
-  return KNOWN_ROUTES_FALLBACK_PATHS.some((path) => path.startsWith(prefix));
 }
