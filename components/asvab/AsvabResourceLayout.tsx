@@ -1,3 +1,4 @@
+import CourseMobileApps from "@/components/CourseMobileApps";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import Faq from "@/components/faq/Faq";
@@ -62,6 +63,7 @@ export default function AsvabResourceLayout({
 
         <div className={styles.article}>
           {children}
+          <CourseMobileApps courseCode="asvab" />
           <section className={styles.closing} aria-label="Your next step">
             <h2>Take your next step</h2>
             {closing ? <p>{closing}</p> : null}

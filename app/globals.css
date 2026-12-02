@@ -1258,59 +1258,118 @@ input[type="radio"]:checked::before {
 }
 
 /* === Our Mobile Apps === */
-/* Card */
+.app-catalog {
+  display: grid;
+  gap: 0 1.5rem;
+}
+
 .app-card {
-  border-radius: 16px;
-  padding: 32px 24px;
-  text-align: center;
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
-  border: 1px solid #dde3ec;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  min-width: 0;
+  margin-bottom: 1.5rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  background: #fff;
+  border: 1px solid #dae2eb;
+  border-radius: 1rem;
+  box-shadow: 0 3px 12px rgb(15 41 66 / 5%);
 }
 
-.app-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.13);
-  border-color: #c8d0dc;
+@media (min-width: 768px) {
+  .app-catalog {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
-/* App Name */
-.app-name {
-  font-size: 1.2rem;
-  font-weight: 700;
-  margin-bottom: 6px;
+.app-heading {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
 }
 
-/* App Description */
-.app-description {
-  font-size: 0.8rem;
-  color: #888;
-  /* Muted gray */
-  font-weight: 400;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  margin-bottom: 20px;
-}
-
-/* Logo */
 .app-logo {
+  width: 4rem;
+  flex: none;
+}
+
+.app-logo img {
   display: block;
-  margin: 0 auto 16px auto;
-  width: 90px;
-  height: 90px;
-  border-radius: 20px;
+  aspect-ratio: 1;
+  object-fit: contain;
 }
 
-/* App Link Button */
-.app-link-btn {
-  display: inline-block;
-  transition: transform 0.2s ease;
+.app-name {
+  margin: 0;
+  color: #082b49;
+  font-size: 1.25rem;
+  font-weight: 700;
 }
 
-.app-link-btn:hover {
-  transform: scale(1.017);
+.app-subtitle {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+  color: #526476;
+}
+
+.app-description {
+  grid-row: 2;
+  margin: 1rem 0 0;
+  max-width: 48ch;
+  line-height: 1.55;
+  color: #384e60;
+}
+
+.app-stats {
+  grid-row: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.75rem 1.5rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app-stat {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  color: #0b2d48;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-stat--rating i {
+  color: #ae6900;
+}
+
+.app-stat-scale, .app-stat-label {
+  color: #526476;
+  font-weight: 400;
+  font-size: 0.8125rem;
+}
+
+.app-stat-label {
+  display: block;
+}
+
+.app-store-links {
+  grid-row: 4;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
+  gap: 0.625rem;
+  border-top: 1px solid #e2e8ee;
+  margin-top: 1rem;
+  padding-top: 1rem;
+}
+
+.app-store-links:empty {
+  display: none;
+}
+
+.app-link-btn img {
+  display: block;
 }
 
 /* === Mobile menu alignment === */
