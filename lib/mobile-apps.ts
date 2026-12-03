@@ -81,9 +81,3 @@ export function getMobileAppDetails(appName: string) {
     : undefined;
   return app ? { id, ...app } : undefined;
 }
-
-export function getCourseMobileApps(courseCode: string) {
-  return Object.entries<MobileApp>(mobileApps)
-    .filter(([, app]) => app.courseCode === courseCode.toLowerCase())
-    .map(([id, app]) => ({ id, ...app }));
-}

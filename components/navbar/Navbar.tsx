@@ -530,7 +530,7 @@ export default function Navbar({
           {/* DESKTOP MENU */}
           <div className="d-none d-lg-flex justify-content-center align-items-center w-100">
             {/* LEFT MENU */}
-            <ul className="navbar-nav flex-row flex-nowrap align-items-center me-2 gap-3 gap-lg-4">
+            <ul className="navbar-nav flex-row flex-nowrap align-items-center me-2 navbar-desktop-group">
               <li className="nav-item">
                 <Link href="/" className="nav-link text-white px-2">
                   HOME
@@ -569,7 +569,7 @@ export default function Navbar({
                 </ul>
               </li>
 
-              {/* FREE TESTS */}
+              {/* FREE PRACTICE TESTS */}
               <li
                 className="nav-item dropdown"
                 onMouseEnter={() => setIsFreeTestsOpen(true)}
@@ -579,7 +579,7 @@ export default function Navbar({
                   className="nav-link text-white d-flex align-items-center gap-1 px-2"
                   role="button"
                 >
-                  FREE TESTS{" "}
+                  <span className="navbar-practice-label">FREE <span>PRACTICE TESTS</span></span>
                   <FaCaretDown
                     className={`fs-6 navbar-dropdown-caret ${isFreeTestsOpen ? "navbar-caret-open" : ""}`}
                   />
@@ -632,7 +632,7 @@ export default function Navbar({
             </div>
 
             {/* RIGHT MENU */}
-            <ul className="navbar-nav flex-row flex-nowrap align-items-center ms-2 gap-3 gap-lg-4">
+            <ul className="navbar-nav flex-row flex-nowrap align-items-center ms-2 navbar-desktop-group">
               {/* SERVICES */}
               <li
                 className="nav-item dropdown"
@@ -823,14 +823,14 @@ export default function Navbar({
               </ul>
             </li>
 
-            {/* FREE TESTS MOBILE */}
+            {/* FREE PRACTICE TESTS MOBILE */}
             <li className="nav-item">
               <span
                 className="nav-link text-white d-flex align-items-center gap-1"
                 role="button"
                 onClick={toggleFreeTests}
               >
-                FREE TESTS{" "}
+                FREE PRACTICE TESTS{" "}
                 <FaCaretDown
                   className={`navbar-dropdown-caret ${isFreeTestsOpen ? "navbar-caret-open" : ""}`}
                 />

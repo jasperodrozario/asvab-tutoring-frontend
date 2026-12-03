@@ -1,17 +1,31 @@
+import Image from "next/image";
 import Link from "next/link";
-import { getCourseMobileApps } from "@/lib/mobile-apps";
+import { fetchApps } from "@/lib/mobile-app-catalog";
+import AppStoreLinks from "./AppStoreLinks";
+import styles from "./MobileApps.module.css";
 
-export default function CourseMobileApps({ courseCode }: { courseCode: string }) {
-  const apps = getCourseMobileApps(courseCode);
-  if (apps.length === 0) return null;
+export default async function CourseMobileApps({
+  courseCode,
+  heading = "Study on your phone",
+}: { courseCode: string; heading?: string }) {
+  const catalog = await fetchApps();
+  const apps = catalog?.filter(app => app.courseCode === courseCode.toLowerCase());
+  if (!apps?.length) return null;
 
   return (
-    <section className="border rounded-3 p-4 my-4" aria-labelledby="course-mobile-apps">
-      <h2 id="course-mobile-apps" className="h5 fw-bold">Study on your phone</h2>
-      <ul className="list-unstyled mb-0">
-        {apps.map((app) => (
-          <li key={app.id} className="mt-2">
-            <Link href={`/our-mobile-apps#${app.id}`}>{app.name}</Link>
+    <section className={styles.panel} aria-labelledby="course-mobile-apps">
+      <h2 id="course-mobile-apps">{heading}</h2>
+      <ul className={styles.list}>
+        {apps.map(app => (
+          <li key={app.app_id} className={styles.row}>
+            <Image src={app.logo_img} alt="" width={56} height={56} className={styles.logo} />
+            <div>
+              <Link className={styles.name} href={`/our-mobile-apps#${app.slug}`}>{app.appName}</Link>
+              <p>{app.description || app.subtitle}</p>
+              <div className={styles.stores}>
+                <AppStoreLinks appName={app.appName} appStoreUrl={app.app_store_url} googlePlayUrl={app.google_play_url} />
+              </div>
+            </div>
           </li>
         ))}
       </ul>

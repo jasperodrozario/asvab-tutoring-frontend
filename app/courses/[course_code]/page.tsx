@@ -1,3 +1,4 @@
+import CourseMobileApps from "@/components/CourseMobileApps";
 import { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { isKnownCourseCode } from "@/lib/known-route-validation";
@@ -75,7 +76,12 @@ export default async function Page({
     <CourseDetailPage
       courseCode={course_code}
       overviewContent={course_code === "asvab" ? <AsvabCourseOverview /> : undefined}
-      resources={course_code === "asvab" ? <AsvabResourceLinks /> : undefined}
+      resources={
+        <>
+          {course_code === "asvab" && <AsvabResourceLinks />}
+          <CourseMobileApps courseCode={course_code} />
+        </>
+      }
       courseData={courseData}
       courseOverviewVideoData={courseOverviewVideoData}
       packagesByService={packagesByService}

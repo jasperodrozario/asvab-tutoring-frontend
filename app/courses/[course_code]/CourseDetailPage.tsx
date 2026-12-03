@@ -1,6 +1,5 @@
 "use client";
 
-import CourseMobileApps from "@/components/CourseMobileApps";
 import Link from "next/link";
 import { useState } from "react";
 import type { ReactNode } from "react";
@@ -270,7 +269,6 @@ export default function CourseDetailPage({
                 </div>
               </div>
               {resources}
-              <CourseMobileApps courseCode={courseCode} />
             </div>
 
             <div className="col-lg-4 align-self-start">

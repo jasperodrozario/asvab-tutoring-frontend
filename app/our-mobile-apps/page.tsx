@@ -1,32 +1,13 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
-import { getMobileAppDetails } from "@/lib/mobile-apps";
+import AppStoreLinks from "@/components/AppStoreLinks";
+import { fetchApps, type Store } from "@/lib/mobile-app-catalog";
 import { ourMobileAppsMetadata } from "@/lib/page-metadata";
 
 export const metadata: Metadata = ourMobileAppsMetadata();
 
 /** Revalidate cached app listings periodically (ISR). */
 export const revalidate = 3600;
-
-type Store = "app_store" | "google_play";
-
-interface StoreRating {
-  store: Store;
-  value: number;
-  rating_count: number | null;
-  territory: "US" | "worldwide";
-  as_of: string;
-}
-
-interface StoreDownloads {
-  store: Store;
-  value: number;
-  metric: "first_time_downloads" | "total_user_installs";
-  territory: "worldwide";
-  period_start: string | null;
-  as_of: string;
-}
 
 const storeNames: Record<Store, string> = {
   app_store: "App Store",
@@ -37,54 +18,6 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
   dateStyle: "medium",
   timeZone: "UTC",
 });
-
-interface AppInfo {
-  app_id: string;
-  logo_img: string;
-  app_name: string;
-  app_description: string;
-  app_store_url: string;
-  google_play_url: string;
-  app_slug?: string | null;
-  app_details?: string | null;
-  store_rating?: StoreRating | null;
-  store_downloads?: StoreDownloads | null;
-}
-
-function getPhpApiUrl(): string | undefined {
-  return process.env.PHP_API_URL || process.env.NEXT_PUBLIC_PHP_API_URL;
-}
-
-async function fetchApps(): Promise<AppInfo[] | null> {
-  const apiUrl = getPhpApiUrl();
-  if (!apiUrl) {
-    console.error("Our Mobile Apps: PHP API URL is not configured");
-    return null;
-  }
-
-  try {
-    const response = await fetch(apiUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({ action: "get-our-app-info" }),
-      next: { revalidate },
-    });
-
-    if (!response.ok) {
-      console.error("Our Mobile Apps: API returned", response.status);
-      return null;
-    }
-
-    const result = await response.json();
-    if (result?.isSuccess && Array.isArray(result.data)) {
-      return result.data as AppInfo[];
-    }
-  } catch (error) {
-    console.error("Failed to fetch apps:", error);
-  }
-
-  return null;
-}
 
 export default async function OurAppsPage() {
   const apps = await fetchApps();
@@ -102,22 +35,12 @@ export default async function OurAppsPage() {
         ) : (
           <div className="app-catalog">
             {apps.map((app) => {
-              const slug = app.app_slug?.trim();
-              const details = (slug ? getMobileAppDetails(slug) : undefined)
-                ?? getMobileAppDetails(app.app_name);
-              const apiName = app.app_name.trim();
-              const isLegacyGt = /^asvab\s+gt$/i.test(apiName);
-              const isLegacyPrep = /^asvab\s+prep\s*-?\s*2026$/i.test(apiName);
-              const appName = isLegacyGt || isLegacyPrep ? details?.name ?? apiName : apiName;
-              const subtitle = isLegacyGt
-                ? details?.subtitle ?? app.app_description
-                : app.app_description.trim() || details?.subtitle;
-              const description = app.app_details?.trim() || details?.description;
+              const { slug, appName, subtitle, description } = app;
               const rating = app.store_rating;
               const downloads = app.store_downloads;
 
               return (
-                <div id={slug || details?.id} className="app-card" key={app.app_id}>
+                <div id={slug} className="app-card" key={app.app_id}>
                   <div className="app-heading">
                     <div className="app-logo">
                       <Image
@@ -170,41 +93,7 @@ export default async function OurAppsPage() {
                   )}
 
                   <div className="app-store-links">
-                    {app.app_store_url && app.app_store_url !== "dummy" && (
-                      <Link
-                        href={app.app_store_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="app-link-btn"
-                      >
-                        <Image
-                          src="/images/download-on-the-app-store.svg"
-                          alt={`Download ${appName} on the App Store`}
-                          width={120}
-                          height={40}
-                          unoptimized
-                          style={{ width: "auto", height: "40px" }}
-                        />
-                      </Link>
-                    )}
-
-                    {app.google_play_url && app.google_play_url !== "dummy" && (
-                      <Link
-                        href={app.google_play_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="app-link-btn"
-                      >
-                        <Image
-                          src="/images/Google_Play_Store_badge_EN.svg"
-                          alt={`Get ${appName} on Google Play`}
-                          width={135}
-                          height={40}
-                          unoptimized
-                          style={{ width: "auto", height: "40px" }}
-                        />
-                      </Link>
-                    )}
+                    <AppStoreLinks appName={appName} appStoreUrl={app.app_store_url} googlePlayUrl={app.google_play_url} />
                   </div>
                 </div>
               );

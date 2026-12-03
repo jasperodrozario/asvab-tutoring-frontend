@@ -1667,15 +1667,30 @@ h2 .course-full-form {
   font-size: clamp(12px, 5cqw, 1.25rem);
 }
 
+@media (min-width: 992px) {
+  nav.navbar .navbar-desktop-group {
+    gap: clamp(0.2rem, calc(5vw - 3.8rem), 1.5rem) !important;
+  }
+}
+
 /* Compact desktop navbar for tablet widths (e.g. iPad Pro at 1024px) */
-@media (min-width: 992px) and (max-width: 1089.98px) {
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  .navbar-practice-label {
+    text-align: left;
+    line-height: 1.15;
+  }
+
+  .navbar-practice-label > span {
+    display: block;
+  }
+
   nav.navbar > .container {
     padding-left: 0.75rem !important;
     padding-right: 0.75rem !important;
   }
 
-  nav.navbar .navbar-nav {
-    gap: 10px !important;
+  nav.navbar .navbar-brand {
+    margin-right: 0;
   }
 
   nav.navbar .navbar-nav .nav-link {

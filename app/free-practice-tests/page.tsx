@@ -1,3 +1,4 @@
+import MobileAppsLink from "@/components/MobileAppsLink";
 import type { Metadata } from "next";
 import Breadcrumb from "@/components/breadcrumb/Breadcrumb";
 import FreePracticeTestsLayout from "@/components/free-practice-tests/FreePracticeTestsLayout";
@@ -37,6 +38,7 @@ export default async function FreePracticeTestsPage() {
           courses={courses}
           packagesByCourse={packagesByCourse}
         />
+        <MobileAppsLink />
       </div>
     </>
   );

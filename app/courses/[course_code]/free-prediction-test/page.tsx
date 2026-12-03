@@ -1,3 +1,4 @@
+import CourseMobileApps from "@/components/CourseMobileApps";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import FreePredTest from "@/components/free-prediction-test/FreePredTest";
@@ -50,19 +51,15 @@ export default async function Page({
   // parent page lets the student pick the grade instead of holding its own test.
   const gradeVariants = getReadyFreePredTestVariants(predTestData.variants);
 
-  if (gradeVariants.length > 0) {
-    return (
-      <VariantFreePredTest
-        courseName={predTestData.course_name}
-        predictionTestName={predTestData.prediction_test_name}
-        courseCode={course_code}
-        variants={gradeVariants}
-        packagesByService={packagesByService}
-      />
-    );
-  }
-
-  return (
+  const test = gradeVariants.length > 0 ? (
+    <VariantFreePredTest
+      courseName={predTestData.course_name}
+      predictionTestName={predTestData.prediction_test_name}
+      courseCode={course_code}
+      variants={gradeVariants}
+      packagesByService={packagesByService}
+    />
+  ) : (
     <FreePredTest
       courseName={predTestData.course_name}
       predictionTestName={predTestData.prediction_test_name}
@@ -72,5 +69,12 @@ export default async function Page({
       ft_ques_list={predTestData.data.questions}
       packagesByService={packagesByService}
     />
+  );
+
+  return (
+    <>
+      {test}
+      <div className="container"><CourseMobileApps courseCode={course_code} /></div>
+    </>
   );
 }
