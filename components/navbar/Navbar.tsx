@@ -8,7 +8,6 @@ import {
   FaApple,
   FaBars,
   FaCaretDown,
-  FaCaretRight,
   FaSignInAlt,
   FaUserPlus,
   FaSignOutAlt,
@@ -161,137 +160,20 @@ function CourseNavGroups({
 
 function FreeTestsNavGroups({
   practiceCourses,
-  predictionCourses,
   variant,
   onLinkClick,
-  practiceOpen = false,
-  predictionOpen = false,
-  onTogglePractice,
-  onTogglePrediction,
-  isParentOpen = false,
 }: {
   practiceCourses: Course[];
-  predictionCourses: Course[];
   variant: "desktop" | "mobile";
-  onLinkClick?: () => void;
-  practiceOpen?: boolean;
-  predictionOpen?: boolean;
-  onTogglePractice?: () => void;
-  onTogglePrediction?: () => void;
-  isParentOpen?: boolean;
+  onLinkClick: () => void;
 }) {
-  const [desktopOpenGroup, setDesktopOpenGroup] = useState<
-    "practice" | "prediction" | null
-  >(null);
-
-  useEffect(() => {
-    if (variant === "desktop" && !isParentOpen) {
-      setDesktopOpenGroup(null);
-    }
-  }, [variant, isParentOpen]);
-
-  const renderTestCourseGroups = (
-    courses: Course[],
-    testPathSuffix: "free-practice-test" | "free-prediction-test",
-  ) => (
+  return (
     <CourseNavGroups
-      courses={courses}
+      courses={practiceCourses}
       variant={variant}
       onLinkClick={onLinkClick}
-      hrefFor={(course) => `/courses/${course.course_code}/${testPathSuffix}`}
+      hrefFor={(course) => `/courses/${course.course_code}/free-practice-test`}
     />
-  );
-
-  const renderDesktopGroup = (
-    groupKey: "practice" | "prediction",
-    label: string,
-    hubHref: string,
-    testPathSuffix: "free-practice-test" | "free-prediction-test",
-    courses: Course[],
-  ) => {
-    if (courses.length === 0) return null;
-
-    const isOpen = desktopOpenGroup === groupKey;
-
-    return (
-      <li
-        className={`navbar-free-tests-submenu ${isOpen ? "show" : ""}`}
-        onMouseEnter={() => setDesktopOpenGroup(groupKey)}
-        onMouseLeave={() =>
-          setDesktopOpenGroup((current) =>
-            current === groupKey ? null : current,
-          )
-        }
-      >
-        <Link
-          className="navbar-course-category navbar-course-category--link navbar-free-tests-submenu-trigger"
-          href={hubHref}
-          onClick={onLinkClick}
-        >
-          <span>{label}</span>
-          <FaCaretRight className="navbar-free-tests-submenu-caret" aria-hidden />
-        </Link>
-        <ul
-          className={`dropdown-menu navbar-free-tests-submenu-menu ${isOpen ? "show" : ""}`}
-        >
-          {renderTestCourseGroups(courses, testPathSuffix)}
-        </ul>
-      </li>
-    );
-  };
-
-  const renderMobileGroup = (
-    label: string,
-    testPathSuffix: "free-practice-test" | "free-prediction-test",
-    courses: Course[],
-    isOpen: boolean,
-    onToggle?: () => void,
-  ) => {
-    if (courses.length === 0) return null;
-
-    return (
-      <li className="nav-item">
-        <button
-          type="button"
-          className="navbar-free-tests-category navbar-free-tests-category--toggle w-100 d-flex align-items-center justify-content-between gap-2"
-          aria-expanded={isOpen}
-          aria-label={`${isOpen ? "Collapse" : "Expand"} ${label}`}
-          onClick={onToggle}
-        >
-          <span className="navbar-course-category">{label}</span>
-          <FaCaretDown
-            className={`navbar-free-tests-category-caret ${isOpen ? "navbar-caret-open" : ""}`}
-            aria-hidden
-          />
-        </button>
-        <ul
-          className={`navbar-nav ps-3 navbar-mobile-submenu ${isOpen ? "show" : ""}`}
-        >
-          {renderTestCourseGroups(courses, testPathSuffix)}
-        </ul>
-      </li>
-    );
-  };
-
-  if (variant === "mobile") {
-    return (
-      <>
-        {renderMobileGroup(
-          "Free Practice Tests",
-          "free-practice-test",
-          practiceCourses,
-          practiceOpen,
-          onTogglePractice,
-        )}
-      </>
-    );
-  }
-
-  return (
-    <>
-
-      {renderTestCourseGroups(practiceCourses, "free-practice-test")}
-    </>
   );
 }
 
@@ -299,7 +181,6 @@ export default function Navbar({
   courses = [],
   services = [],
   freePracticeCourses = [],
-  freePredictionCourses = [],
 }: {
   courses?: Course[];
   services?: Service[];
@@ -320,8 +201,6 @@ export default function Navbar({
   const [isServicesOpen, setIsServicesOpen] = useState(false);
   const [isPricingOpen, setIsPricingOpen] = useState(false);
   const [isFreeTestsOpen, setIsFreeTestsOpen] = useState(false);
-  const [isFreePracticeOpen, setIsFreePracticeOpen] = useState(false);
-  const [isFreePredictionOpen, setIsFreePredictionOpen] = useState(false);
   const { user: authUser, loggingOut, logout } = useAuth();
 
   const handleLogout = async () => {
@@ -348,8 +227,6 @@ export default function Navbar({
     setIsServicesOpen(false);
     setIsPricingOpen(false);
     setIsFreeTestsOpen(false);
-    setIsFreePracticeOpen(false);
-    setIsFreePredictionOpen(false);
   };
 
   useEffect(() => {
@@ -550,8 +427,6 @@ export default function Navbar({
     setIsServicesOpen(false);
     setIsPricingOpen(false);
     setIsFreeTestsOpen(false);
-    setIsFreePracticeOpen(false);
-    setIsFreePredictionOpen(false);
   };
 
   // When opening one submenu, close others (mobile only)
@@ -560,8 +435,6 @@ export default function Navbar({
     setIsServicesOpen(false);
     setIsPricingOpen(false);
     setIsFreeTestsOpen(false);
-    setIsFreePracticeOpen(false);
-    setIsFreePredictionOpen(false);
   };
 
   const toggleServices = () => {
@@ -569,8 +442,6 @@ export default function Navbar({
     setIsCoursesOpen(false);
     setIsPricingOpen(false);
     setIsFreeTestsOpen(false);
-    setIsFreePracticeOpen(false);
-    setIsFreePredictionOpen(false);
   };
 
   const togglePricing = () => {
@@ -578,20 +449,13 @@ export default function Navbar({
     setIsCoursesOpen(false);
     setIsServicesOpen(false);
     setIsFreeTestsOpen(false);
-    setIsFreePracticeOpen(false);
-    setIsFreePredictionOpen(false);
   };
 
   const toggleFreeTests = () => {
-    const nextOpen = !isFreeTestsOpen;
-    setIsFreeTestsOpen(nextOpen);
+    setIsFreeTestsOpen((open) => !open);
     setIsCoursesOpen(false);
     setIsServicesOpen(false);
     setIsPricingOpen(false);
-    if (!nextOpen) {
-      setIsFreePracticeOpen(false);
-      setIsFreePredictionOpen(false);
-    }
   };
 
   return (
@@ -621,15 +485,14 @@ export default function Navbar({
               info@asvab-tutoring.com
             </a>
           </div>
-          <div className="d-flex align-items-center gap-2">
-            <FaApple />
-            <Link
-              href="/our-mobile-apps"
-              className="primary-color-custom text-decoration-none"
-            >
-              Our Mobile Apps
-            </Link>
-          </div>
+          <Link
+            href="/our-mobile-apps"
+            className="desktop-apps-link"
+            aria-label="Our Mobile Apps for iOS and Android"
+          >
+            <FaApple aria-hidden="true" />
+            <span>Our Mobile Apps</span>
+          </Link>
         </div>
       </div>
 
@@ -726,10 +589,8 @@ export default function Navbar({
                 >
                   <FreeTestsNavGroups
                     practiceCourses={freePracticeCourses}
-                    predictionCourses={freePredictionCourses}
                     variant="desktop"
                     onLinkClick={handleLinkClick}
-                    isParentOpen={isFreeTestsOpen}
                   />
                 </ul>
               </li>
@@ -980,17 +841,8 @@ export default function Navbar({
               >
                 <FreeTestsNavGroups
                   practiceCourses={freePracticeCourses}
-                  predictionCourses={freePredictionCourses}
                   variant="mobile"
                   onLinkClick={handleLinkClick}
-                  practiceOpen={isFreePracticeOpen}
-                  predictionOpen={isFreePredictionOpen}
-                  onTogglePractice={() =>
-                    setIsFreePracticeOpen((open) => !open)
-                  }
-                  onTogglePrediction={() =>
-                    setIsFreePredictionOpen((open) => !open)
-                  }
                 />
               </ul>
             </li>
@@ -1057,6 +909,18 @@ export default function Navbar({
             <li className="nav-item">
               <Link href="/blog" className="nav-link text-white px-2" onClick={handleLinkClick}>
                 BLOG
+              </Link>
+            </li>
+            <li className="nav-item">
+              <Link
+                href="/our-mobile-apps"
+                className="mobile-apps-cta"
+                onClick={handleLinkClick}
+              >
+                <span className="mobile-apps-cta-label">
+                  Our mobile apps
+                  <i className="bi bi-arrow-right" aria-hidden="true" />
+                </span>
               </Link>
             </li>
 

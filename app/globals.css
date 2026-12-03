@@ -1425,6 +1425,49 @@ input[type="radio"]:checked::before {
   text-align: left;
 }
 
+.desktop-apps-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--primary-color);
+  text-decoration: none;
+}
+
+.desktop-apps-link:is(:hover, :focus-visible) span {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.mobile-apps-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--secondary-color);
+  text-decoration: none;
+}
+
+.mobile-apps-cta-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  background: var(--primary-color);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.mobile-apps-cta:is(:hover, :focus-visible) .mobile-apps-cta-label {
+  background: #ffbe80;
+  color: var(--secondary-color);
+}
+
+.mobile-apps-cta:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+
 html.navbar-mobile-menu-open,
 body.navbar-mobile-menu-open {
   overflow: hidden !important;
