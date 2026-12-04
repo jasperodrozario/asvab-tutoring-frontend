@@ -5,12 +5,8 @@ import FreeTest from "./FreeTest";
 import TestGradeSelector, {
   courseNameWithSelectedGrade,
 } from "./TestGradeSelector";
-import {
-  getFreeTestCategoryNames,
-  type FreePracticeTestVariant,
-} from "@/lib/course-types";
+import type { FreePracticeTestVariant } from "@/lib/course-types";
 import type { PackagesByService } from "@/lib/package-types";
-import { findFreePracticeTestSubjectIndex } from "@/lib/free-practice-test-routes";
 
 type VariantFreeTestProps = {
   courseName?: string;
@@ -20,6 +16,7 @@ type VariantFreeTestProps = {
   packagesByService?: PackagesByService;
   hasFreePredTest?: boolean;
   initialSubjectSlug?: string;
+  initialGradeId?: string;
 };
 
 export default function VariantFreeTest({
@@ -29,19 +26,9 @@ export default function VariantFreeTest({
   packagesByService,
   hasFreePredTest = false,
   initialSubjectSlug,
+  initialGradeId,
 }: VariantFreeTestProps) {
-  const initialVariant = initialSubjectSlug
-    ? variants.find(
-        (variant) =>
-          findFreePracticeTestSubjectIndex(
-            getFreeTestCategoryNames(variant.data?.categories ?? []),
-            initialSubjectSlug,
-          ) >= 0,
-      )
-    : undefined;
-  const [selectedGradeId, setSelectedGradeId] = useState(
-    initialVariant ? String(initialVariant.main_course_id) : "",
-  );
+  const [selectedGradeId, setSelectedGradeId] = useState(initialGradeId ?? "");
 
   const activeVariant = variants.find(
     (variant) => String(variant.main_course_id) === selectedGradeId,
@@ -67,13 +54,14 @@ export default function VariantFreeTest({
         activeVariant?.course_name,
       )}
       courseCode={courseCode}
+      gradeId={selectedGradeId}
       awaitingGrade={!activeVariant}
       ft_categories={activeVariant?.data?.categories}
       ft_ques_list={activeVariant?.data?.questions}
       packagesByService={packagesByService}
       hasFreePredTest={hasFreePredTest}
       initialSubjectSlug={initialSubjectSlug}
-      headerSlot={gradeSelector}
+      gradeSelector={gradeSelector}
     />
   );
 }

@@ -15,14 +15,17 @@ export async function generateMetadata({
 
 export default async function SubjectPracticeTestPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ course_code: string; subject_slug: string }>;
+  searchParams: Promise<{ grade?: string | string[] }>;
 }) {
   const { course_code, subject_slug } = await params;
   return (
     <FreePracticeTestPageContent
       courseCode={course_code}
       subjectSlug={subject_slug}
+      searchParams={searchParams}
     />
   );
 }

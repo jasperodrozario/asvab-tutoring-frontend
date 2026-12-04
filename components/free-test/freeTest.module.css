@@ -394,7 +394,6 @@
   padding-left: clamp(0.75rem, 2vw, 2rem);
 }
 
-.activeTestHeader,
 .subjectsColumn,
 .questionsColumn,
 .resultsColumn {
@@ -404,36 +403,24 @@
 @media (min-width: 1200px) {
   .activeTestRow {
     display: grid !important;
-    grid-template-columns:
-      minmax(200px, 240px)
-      minmax(0, 800px)
-      minmax(300px, 380px);
+    grid-template-columns: minmax(0, 800px) minmax(300px, 380px);
     justify-content: center;
     gap: 1.5rem;
     margin-right: 0;
     margin-left: 0;
   }
 
+  .activeTestRowWithSubjects {
+    grid-template-columns:
+      minmax(200px, 240px)
+      minmax(0, 800px)
+      minmax(300px, 380px);
+  }
+
   .activeTestRow > * {
     width: auto;
     padding-right: 0;
     padding-left: 0;
-  }
-
-  .activeTestHeader {
-    grid-column: 1 / -1;
-  }
-
-  .subjectsColumn {
-    grid-column: 1;
-  }
-
-  .questionsColumn {
-    grid-column: 2;
-  }
-
-  .resultsColumn {
-    grid-column: 3;
   }
 }
 

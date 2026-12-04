@@ -58,7 +58,10 @@ export async function fetchApps() {
 
     const result = await response.json();
     if (result?.isSuccess && Array.isArray(result.data)) {
-      return (result.data as AppInfo[]).map(presentApp);
+      const apps = (result.data as AppInfo[]).map(presentApp);
+      return process.env.NODE_ENV === "development"
+        ? apps.map(withSampleData)
+        : apps;
     }
   } catch (error) {
     console.error("Failed to fetch apps:", error);
@@ -86,5 +89,38 @@ function presentApp(app: AppInfo) {
     appName,
     subtitle,
     description,
+  };
+}
+
+/** Temporary preview of fully populated cards in local development. */
+function withSampleData(app: ReturnType<typeof presentApp>, index: number) {
+  const asOf = "2026-12-01";
+  const hasGooglePlay = app.google_play_url && app.google_play_url !== "dummy";
+  const rating: StoreRating = app.store_rating ?? {
+    store: "app_store",
+    value: 4.7,
+    rating_count: null,
+    territory: "US",
+    as_of: asOf,
+  };
+  const downloads: StoreDownloads = app.store_downloads ?? {
+    store: hasGooglePlay ? "google_play" : "app_store",
+    value: 24_500 + index * 1_275,
+    metric: hasGooglePlay ? "total_user_installs" : "first_time_downloads",
+    territory: "worldwide",
+    period_start: hasGooglePlay ? null : "2026-01-01",
+    as_of: asOf,
+  };
+
+  return {
+    ...app,
+    slug: app.slug ?? `preview-app-${app.app_id}`,
+    subtitle: app.subtitle ?? "Sample app subtitle",
+    description: app.description ?? "Sample description for the catalog preview.",
+    store_rating: {
+      ...rating,
+      rating_count: rating.rating_count ?? 128,
+    },
+    store_downloads: downloads,
   };
 }

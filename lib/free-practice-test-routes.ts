@@ -11,8 +11,10 @@ export function getFreePracticeTestSubjectSlug(subjectName: string): string {
 export function getFreePracticeTestSubjectHref(
   courseCode: string,
   subjectName: string,
+  gradeId?: string,
 ): string {
-  return `/courses/${encodeURIComponent(courseCode)}/free-practice-test/${getFreePracticeTestSubjectSlug(subjectName)}`;
+  const path = `/courses/${encodeURIComponent(courseCode)}/free-practice-test/${getFreePracticeTestSubjectSlug(subjectName)}`;
+  return gradeId ? `${path}?grade=${encodeURIComponent(gradeId)}` : path;
 }
 
 export function findFreePracticeTestSubjectIndex(

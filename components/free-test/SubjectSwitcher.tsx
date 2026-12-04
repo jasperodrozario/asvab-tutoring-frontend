@@ -12,6 +12,7 @@ type SubjectSwitcherProps = {
   submittedCategories: boolean[];
   onSelectCategory: (index: number) => void;
   courseCode: string;
+  gradeId?: string;
 };
 
 export default function SubjectSwitcher({
@@ -22,6 +23,7 @@ export default function SubjectSwitcher({
   submittedCategories,
   onSelectCategory,
   courseCode,
+  gradeId,
 }: SubjectSwitcherProps) {
   return (
     <nav
@@ -46,7 +48,7 @@ export default function SubjectSwitcher({
           return (
             <Link
               key={name}
-              href={getFreePracticeTestSubjectHref(courseCode, name)}
+              href={getFreePracticeTestSubjectHref(courseCode, name, gradeId)}
               scroll={false}
               className={`${freeTestStyles.subjectSwitcherButton} ${
                 isActive ? freeTestStyles.subjectSwitcherButtonActive : ""

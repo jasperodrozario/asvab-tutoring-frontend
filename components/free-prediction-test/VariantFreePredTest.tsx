@@ -2,9 +2,7 @@
 
 import { useState } from "react";
 import FreePredTest from "./FreePredTest";
-import TestGradeSelector, {
-  courseNameWithSelectedGrade,
-} from "@/components/free-test/TestGradeSelector";
+import TestGradeSelector from "@/components/free-test/TestGradeSelector";
 import type { PackagesByService } from "@/lib/package-types";
 import type { FreePredTestVariant } from "@/lib/prediction-test-types";
 import { convertCourseCodeToId } from "@/lib/package-utils";
@@ -46,10 +44,6 @@ export default function VariantFreePredTest({
       // previous grade.
       key={selectedGradeId || "awaiting-grade"}
       courseName={courseName}
-      rulesCourseName={courseNameWithSelectedGrade(
-        courseName,
-        activeVariant?.course_name,
-      )}
       predictionTestName={predictionTestName}
       courseCode={courseCode}
       awaitingGrade={!activeVariant}

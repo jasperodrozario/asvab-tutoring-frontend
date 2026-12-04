@@ -19,11 +19,13 @@ import { isFreePredTestResponseReady } from "@/lib/prediction-test-types";
 type Props = {
   courseCode: string;
   subjectSlug?: string;
+  searchParams?: Promise<{ grade?: string | string[] }>;
 };
 
 export default async function FreePracticeTestPageContent({
   courseCode,
   subjectSlug,
+  searchParams,
 }: Props) {
   if (!isKnownCourseCode(courseCode)) notFound();
   if (!(await isCoursePublishable(courseCode))) notFound();
@@ -38,17 +40,27 @@ export default async function FreePracticeTestPageContent({
 
   const hasFreePredTest = isFreePredTestResponseReady(predTestData);
   const gradeVariants = getReadyFreeTestVariants(freeTestData.variants);
+  let initialGradeId: string | undefined;
 
   if (subjectSlug) {
-    const availableSubjectNames =
-      gradeVariants.length > 0
-        ? gradeVariants.flatMap((variant) =>
-            getFreeTestCategoryNames(variant.data?.categories ?? []),
-          )
-        : getFreeTestCategoryNames(freeTestData.data.categories);
-
-    if (
-      findFreePracticeTestSubjectIndex(availableSubjectNames, subjectSlug) < 0
+    if (gradeVariants.length > 0) {
+      const requestedGradeId = (await searchParams)?.grade;
+      const variant = gradeVariants.find(
+        (grade) =>
+          (requestedGradeId === undefined ||
+            requestedGradeId === String(grade.main_course_id)) &&
+          findFreePracticeTestSubjectIndex(
+            getFreeTestCategoryNames(grade.data?.categories ?? []),
+            subjectSlug,
+          ) >= 0,
+      );
+      if (!variant) notFound();
+      initialGradeId = String(variant.main_course_id);
+    } else if (
+      findFreePracticeTestSubjectIndex(
+        getFreeTestCategoryNames(freeTestData.data.categories),
+        subjectSlug,
+      ) < 0
     ) {
       notFound();
     }
@@ -57,12 +69,14 @@ export default async function FreePracticeTestPageContent({
   const test =
     gradeVariants.length > 0 ? (
       <VariantFreeTest
+        key={initialGradeId}
         courseName={freeTestData.course_name}
         courseCode={courseCode}
         variants={gradeVariants}
         packagesByService={packagesByService}
         hasFreePredTest={hasFreePredTest}
         initialSubjectSlug={subjectSlug}
+        initialGradeId={initialGradeId}
       />
     ) : (
       <FreeTest

@@ -134,14 +134,14 @@ interface FreeTestProps {
   /** How-to card name. Variant courses append the selected grade. */
   rulesCourseName?: string;
   courseCode: string;
+  gradeId?: string;
   ft_categories?: FreeTestCategory[];
   ft_ques_list?: { [key: string]: Question[] };
   packagesByService?: PackagesByService;
   hasFreePredTest?: boolean;
   /** Variant courses hide the test until the student picks a grade. */
   awaitingGrade?: boolean;
-  /** Rendered above the test, below the page heading. Used for the grade picker. */
-  headerSlot?: React.ReactNode;
+  gradeSelector?: React.ReactNode;
   /** Opens a specific subject when rendered from the subject-slug route. */
   initialSubjectSlug?: string;
 }
@@ -160,12 +160,13 @@ const FreeTest: React.FC<FreeTestProps> = ({
   courseName,
   rulesCourseName,
   courseCode,
+  gradeId,
   ft_categories,
   ft_ques_list,
   packagesByService,
   hasFreePredTest = false,
   awaitingGrade = false,
-  headerSlot,
+  gradeSelector,
   initialSubjectSlug,
 }) => {
   const categoryNames = useMemo(
@@ -351,12 +352,12 @@ const FreeTest: React.FC<FreeTestProps> = ({
             />
           </div>
         </div>
-        <div className="container pb-5">
+        <div className="container py-4">
           <div className="row g-4">
-            {headerSlot ? <div className="col-12">{headerSlot}</div> : null}
             <div className="col-12">
-              <TestRulesIntro variant="practice" courseName={howToCourseName} />
+              <TestRulesIntro courseName={howToCourseName} />
             </div>
+            {gradeSelector ? <div className="col-12">{gradeSelector}</div> : null}
           </div>
         </div>
       </>
@@ -382,7 +383,6 @@ const FreeTest: React.FC<FreeTestProps> = ({
           </div>
         </div>
         <div className="container pb-5">
-          {headerSlot ? <div className="mb-4">{headerSlot}</div> : null}
           <div className="row justify-content-center">
             <div className="col-lg-8 text-center">
                 <div className="alert alert-info">
@@ -424,7 +424,6 @@ const FreeTest: React.FC<FreeTestProps> = ({
           </div>
         </div>
         <div className="container pb-5">
-          {headerSlot ? <div className="mb-4">{headerSlot}</div> : null}
           <div className="row justify-content-center">
             <div className="col-lg-8 text-center">
                 <div className="alert alert-info">
@@ -595,6 +594,7 @@ const FreeTest: React.FC<FreeTestProps> = ({
   const prepIntroText = hasSubmittedResults
     ? `${feedback.message} Our ${courseName || "exam"} courses are designed to turn practice into progress—choose a plan below and let our instructors help you close the gaps before test day.`
     : `Your practice test is a starting point. Our ${courseName || "exam"} courses build on it with structured lessons, expert guidance, homeworks, practice tests, video tutorials/video lessons, full unlimited real-world prediction tests and proven strategies to help you raise your score and walk in prepared on test day.`;
+  const showSubjectSwitcher = subjectSelected && categoryNames.length > 1;
 
   return (
     <>
@@ -626,18 +626,18 @@ const FreeTest: React.FC<FreeTestProps> = ({
         <div
           className={`row g-4 ${
             subjectSelected ? freeTestStyles.activeTestRow : ""
+          } ${
+            showSubjectSwitcher ? freeTestStyles.activeTestRowWithSubjects : ""
           }`}
         >
-          {headerSlot ? (
-            <div className={`col-12 ${freeTestStyles.activeTestHeader}`}>
-              {headerSlot}
+          {!subjectSelected ? (
+            <div className="col-12">
+              <TestRulesIntro courseName={howToCourseName} />
             </div>
           ) : null}
 
-          {!subjectSelected ? (
-            <div className="col-12">
-              <TestRulesIntro variant="practice" courseName={howToCourseName} />
-            </div>
+          {!subjectSelected && gradeSelector ? (
+            <div className="col-12">{gradeSelector}</div>
           ) : null}
 
           {!subjectSelected ? (
@@ -648,7 +648,7 @@ const FreeTest: React.FC<FreeTestProps> = ({
                 {categoryNames.map((name, index) => (
                   <Link
                     key={name}
-                    href={getFreePracticeTestSubjectHref(courseCode, name)}
+                    href={getFreePracticeTestSubjectHref(courseCode, name, gradeId)}
                     scroll={false}
                     className={freeTestStyles.subjectCard}
                     onClick={() => openSubject(index)}
@@ -692,21 +692,7 @@ const FreeTest: React.FC<FreeTestProps> = ({
             </div>
           ) : null}
 
-          {subjectSelected ? (
-            <div className="col-12 d-xl-none">
-              <SubjectSwitcher
-                categoryNames={categoryNames}
-                activeCategory={activeCategory}
-                questionCounts={questionCounts}
-                answeredCounts={answeredCounts}
-                submittedCategories={submittedCategories}
-                onSelectCategory={switchSubject}
-                courseCode={courseCode}
-              />
-            </div>
-          ) : null}
-
-          {subjectSelected ? (
+          {showSubjectSwitcher ? (
             <aside
               className={`d-none d-xl-block ${freeTestStyles.subjectsColumn}`}
             >
@@ -718,6 +704,7 @@ const FreeTest: React.FC<FreeTestProps> = ({
                 submittedCategories={submittedCategories}
                 onSelectCategory={switchSubject}
                 courseCode={courseCode}
+                gradeId={gradeId}
               />
             </aside>
           ) : null}

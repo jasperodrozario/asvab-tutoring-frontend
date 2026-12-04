@@ -41,14 +41,11 @@ import { calculateFreePredTestScore } from "@/lib/php-api-client";
 import { getFreePredictionTestDescription } from "@/lib/page-metadata";
 import FreePredTestSidebar from "./FreePredTestSidebar";
 import IncompleteCategoriesModal from "./IncompleteCategoriesModal";
-import TestRulesIntro from "@/components/free-test/TestRulesIntro";
 
 const BREADCRUMB_SEGMENTS = (courseCode: string) =>
   ["courses", courseCode, "free-prediction-test"] as const;
 
 const BREADCRUMB_TITLE = "Free Prediction Test";
-
-const TOP_SCROLL_BELOW_SHOW_ALL_PADDING = -120;
 
 /** Bootstrap lg breakpoint — sidebar stacks below main content below this width. */
 const MOBILE_MAX_WIDTH_PX = 991.98;
@@ -71,8 +68,6 @@ type UserAnswers = Record<string, number>;
 
 interface FreePredTestProps {
   courseName: string;
-  /** How-to card name. Variant courses append the selected grade. */
-  rulesCourseName?: string;
   predictionTestName?: string;
   courseCode: string;
   courseId: number;
@@ -85,24 +80,6 @@ interface FreePredTestProps {
   awaitingGrade?: boolean;
   /** Rendered above the test, below the page heading. Used for the grade picker. */
   headerSlot?: React.ReactNode;
-}
-
-function ShowAllFreePredictionTestsLink({
-  anchorRef,
-}: {
-  anchorRef?: React.Ref<HTMLDivElement>;
-}) {
-  return (
-    <div ref={anchorRef} className={`container ${styles.showAllTestsWrap}`}>
-      <Link
-        href="/free-prediction-tests"
-        className={`btn btn-secondary-custom px-4 py-2 fw-semibold d-inline-flex align-items-center gap-2 ${styles.showAllTestsBtn}`}
-      >
-        <i className="bi bi-clipboard-check" aria-hidden />
-        Show all Free Prediction Tests
-      </Link>
-    </div>
-  );
 }
 
 function shouldShowStoryPassage(
@@ -180,8 +157,7 @@ function UnavailableMessage({
           />
         </div>
       </div>
-      <ShowAllFreePredictionTestsLink />
-      <div className="container pb-5">
+      <div className="container pt-3 pb-5">
         {headerSlot ? <div className="mb-4">{headerSlot}</div> : null}
         <div className="row justify-content-center">
           <div className="col-lg-8 text-center">
@@ -207,7 +183,6 @@ function UnavailableMessage({
 
 export default function FreePredTest({
   courseName,
-  rulesCourseName,
   predictionTestName,
   courseCode,
   courseId,
@@ -249,20 +224,15 @@ export default function FreePredTest({
   const [mathJaxReady, setMathJaxReady] = useState(false);
 
   const mathContentRef = useRef<HTMLDivElement>(null);
-  const showAllTestsRef = useRef<HTMLDivElement>(null);
+  const sectionSelectorRef = useRef<HTMLDivElement>(null);
   const resultsSectionRef = useRef<HTMLDivElement>(null);
   const shouldScrollAfterSubmitRef = useRef(false);
 
   const scrollToTestTop = useCallback(() => {
-    const el = showAllTestsRef.current;
-    if (!el) {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      return;
-    }
-    const rect = el.getBoundingClientRect();
-    const targetTop =
-      window.scrollY + rect.bottom + TOP_SCROLL_BELOW_SHOW_ALL_PADDING;
-    window.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
+    sectionSelectorRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
   }, []);
 
   const scrollToResultsSection = useCallback(() => {
@@ -343,7 +313,6 @@ export default function FreePredTest({
   }, [ft_categories, ft_ques_list, hasSufficientQuestions, rawQuestionsByCategory, categoryNames]);
 
   const testName = predictionTestName?.trim() || courseName?.trim() || "COURSE";
-  const howToCourseName = rulesCourseName?.trim() || testName;
 
   if (awaitingGrade) {
     return (
@@ -361,18 +330,9 @@ export default function FreePredTest({
             />
           </div>
         </div>
-        <ShowAllFreePredictionTestsLink anchorRef={showAllTestsRef} />
-        <div className="container pb-5">
-          <div className="row g-4">
-            {headerSlot ? <div className="col-12">{headerSlot}</div> : null}
-            <div className="col-12">
-              <TestRulesIntro
-                variant="prediction"
-                courseName={howToCourseName}
-              />
-            </div>
-          </div>
-        </div>
+        {headerSlot ? (
+          <div className="container pt-3 pb-5">{headerSlot}</div>
+        ) : null}
       </>
     );
   }
@@ -399,8 +359,6 @@ export default function FreePredTest({
     );
   }
 
-  const activeCategoryName = categoryNames[activeCategory];
-  const questions = questionsByCategory[activeCategoryName] || [];
   const isFirstCategory = activeCategory === 0;
   const isLastCategory = activeCategory === categoryNames.length - 1;
 
@@ -579,18 +537,15 @@ export default function FreePredTest({
         </div>
       </div>
 
-      <ShowAllFreePredictionTestsLink anchorRef={showAllTestsRef} />
-
-      <div className="container pb-5">
+      <div className="container pt-3 pb-5">
         <div className="row g-4">
           {headerSlot ? <div className="col-12">{headerSlot}</div> : null}
 
-          <div className="col-12">
-            <TestRulesIntro variant="prediction" courseName={howToCourseName} />
-          </div>
-
           <div className="col-lg-8">
-            <div className="card shadow-sm border-0 mb-4 rounded-3 overflow-hidden">
+            <div
+              ref={sectionSelectorRef}
+              className="card shadow-sm border-0 mb-4 rounded-3 overflow-hidden"
+            >
               <div className="bg-light px-4 py-3 border-bottom">
                 <h5 className="mb-0 fw-semibold text-secondary">Select Section</h5>
               </div>
