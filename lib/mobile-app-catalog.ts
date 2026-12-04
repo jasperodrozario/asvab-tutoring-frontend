@@ -79,5 +79,12 @@ function presentApp(app: AppInfo) {
     ? details?.subtitle ?? app.app_description
     : app.app_description.trim() || details?.subtitle;
   const description = app.app_details?.trim() || details?.description;
-  return { ...app, slug: slug || details?.id, courseCode: details?.courseCode, appName, subtitle, description };
+  return {
+    ...app,
+    slug: slug || details?.id,
+    courseCode: details?.courseCode,
+    appName,
+    subtitle,
+    description,
+  };
 }

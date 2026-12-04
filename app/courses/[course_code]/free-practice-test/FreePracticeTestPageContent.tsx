@@ -1,4 +1,3 @@
-import CourseMobileApps from "@/components/CourseMobileApps";
 import { notFound } from "next/navigation";
 import FreeTest from "@/components/free-test/FreeTest";
 import VariantFreeTest from "@/components/free-test/VariantFreeTest";
@@ -80,9 +79,6 @@ export default async function FreePracticeTestPageContent({
   return (
     <>
       {test}
-      <div className="container">
-        <CourseMobileApps courseCode={courseCode} heading="Practice on your phone" />
-      </div>
       {courseCode === "asvab" ? (
         <div className="container">
           <AsvabResourceLinks

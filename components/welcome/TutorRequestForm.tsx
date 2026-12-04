@@ -1,8 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
-import Link from "next/link";
 import TutorRequestSuccessModal from "../tutor-request-success-modal/TutorRequestSuccessModal";
 import { postPhpBrowser } from "@/lib/php-browser";
 import type { StateOption } from "@/lib/php-api";
@@ -256,29 +254,6 @@ export default function TutorRequestForm({ initialStates = [] }: Props) {
             </div>
           )}
         </form>
-
-        <div className="d-flex justify-content-center gap-2 mt-4">
-          <Link href="/our-mobile-apps" className="app-link-btn">
-            <Image
-              src="/images/download-on-the-app-store.svg"
-              alt="App Store"
-              width={120}
-              height={40}
-              unoptimized
-              style={{ width: "auto", height: "40px" }}
-            />
-          </Link>
-          <Link href="/our-mobile-apps" className="app-link-btn">
-            <Image
-              src="/images/Google_Play_Store_badge_EN.svg"
-              alt="Google Play"
-              width={135}
-              height={40}
-              unoptimized
-              style={{ width: "auto", height: "40px" }}
-            />
-          </Link>
-        </div>
       </div>
 
       <TutorRequestSuccessModal

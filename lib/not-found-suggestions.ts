@@ -344,7 +344,6 @@ const STATIC_ROOTS = [
   "how-it-works",
   "faq",
   "sitemap",
-  "our-mobile-apps",
   "our-tutors",
   "privacy-policy",
   "terms-of-service",
@@ -413,7 +412,10 @@ function suggestionsFromPaths(
     ? [primaryPath, ...unique.filter((path) => path !== primaryPath)]
     : unique;
 
-  return ordered.slice(0, 6).map((path, idx) => pathToSuggestion(path, index, idx === 0 && Boolean(primaryPath)));
+  return ordered
+    .filter((path) => path !== "/our-mobile-apps")
+    .slice(0, 6)
+    .map((path) => pathToSuggestion(path, index, path === primaryPath));
 }
 
 function suggestionsForPrefix(prefixSegments: string[], index: RouteIndex): NotFoundSuggestion[] {

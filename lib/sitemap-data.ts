@@ -264,7 +264,12 @@ export async function fetchSitemapPageSections(): Promise<SitemapSection[]> {
   ]);
 
   const sections = mergeSectionsByCategory([
-    ...apiSections,
+    ...apiSections
+      .map((section) => ({
+        ...section,
+        links: section.links.filter((link) => link.path !== "/our-mobile-apps"),
+      }))
+      .filter((section) => section.links.length > 0),
     {
       category: "ASVAB Preparation Resources",
       links: ASVAB_RESOURCES.map((resource) => ({

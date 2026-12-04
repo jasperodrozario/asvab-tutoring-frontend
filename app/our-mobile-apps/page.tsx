@@ -3,6 +3,7 @@ import Image from "next/image";
 import AppStoreLinks from "@/components/AppStoreLinks";
 import { fetchApps, type Store } from "@/lib/mobile-app-catalog";
 import { ourMobileAppsMetadata } from "@/lib/page-metadata";
+import { fetchAllCoursesRaw } from "@/lib/php-api";
 
 export const metadata: Metadata = ourMobileAppsMetadata();
 
@@ -20,7 +21,10 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
 });
 
 export default async function OurAppsPage() {
-  const apps = await fetchApps();
+  const [apps, courses] = await Promise.all([fetchApps(), fetchAllCoursesRaw()]);
+  const courseNames = new Map(
+    courses.map((course) => [course.course_code.trim().toLowerCase(), course.name.trim()]),
+  );
 
   return (
     <section className="py-5 bg-light">
@@ -35,7 +39,8 @@ export default async function OurAppsPage() {
         ) : (
           <div className="app-catalog">
             {apps.map((app) => {
-              const { slug, appName, subtitle, description } = app;
+              const { slug, courseCode, appName, subtitle, description } = app;
+              const courseName = courseCode ? courseNames.get(courseCode) : undefined;
               const rating = app.store_rating;
               const downloads = app.store_downloads;
 
@@ -58,7 +63,16 @@ export default async function OurAppsPage() {
                     </div>
                   </div>
 
-                  {description && <p className="app-description">{description}</p>}
+                  {(description || courseName) && (
+                    <div className="app-description">
+                      {description && <p className={courseName ? "mb-1" : "mb-0"}>{description}</p>}
+                      {courseName && (
+                        <p className="small text-body-secondary mb-0">
+                          Includes free {courseName} Prediction Test.
+                        </p>
+                      )}
+                    </div>
+                  )}
 
                   {(rating || downloads) && (
                     <ul className="app-stats">

@@ -683,7 +683,9 @@ const FreeTest: React.FC<FreeTestProps> = ({
                   href={getCourseFreePredictionTestHref(courseCode)}
                   className={freeTestStyles.subjectPredictionButton}
                 >
-                  Start Free Prediction Test
+                  {courseName?.trim()
+                    ? `Take Free ${courseName.trim()} Prediction Test`
+                    : "Take Free Prediction Test"}
                   <i className="bi bi-arrow-right" aria-hidden="true" />
                 </Link>
               </section>
